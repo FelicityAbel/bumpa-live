@@ -556,12 +556,22 @@ button { font: inherit; color: inherit; }
     drawBand(BAND2, "#c38af0", "#1c0f2e", "#1c0f2e", "#c38af0", [
       { t: "SHOPPERS TODAY" }, { t: fmt.format(shoppersToday), pill: true }, { t: "CYBER MONDAY" }, { t: "ITEMS PER MINUTE" }, { t: fmt.format(stats.items), pill: true },
     ]);
-    // continents
+    // soft shadow the raised continents cast onto the sunken text layer
     g.save();
-    g.lineJoin = "round";
-    g.strokeStyle = "rgba(195,138,240,0.95)"; g.lineWidth = 12; g.stroke(landPath);
-    g.fillStyle = "#3d5cff"; g.fill(landPath, "evenodd");
+    g.filter = "blur(22px)";
+    g.fillStyle = "rgba(0,0,0,0.9)";
+    g.translate(14, 18);
+    g.lineWidth = 30; g.strokeStyle = "rgba(0,0,0,0.9)";
+    g.fill(landPath, "evenodd"); g.stroke(landPath);
     g.restore();
+  }
+  // Continents live on their own canvas so they can sit on a raised shell above the text
+  const landTex = document.createElement("canvas"); landTex.width = TW; landTex.height = TH;
+  {
+    const l = landTex.getContext("2d");
+    l.lineJoin = "round";
+    l.strokeStyle = "#c38af0"; l.lineWidth = 14; l.stroke(landPath);
+    l.fillStyle = "#3d5cff"; l.fill(landPath, "evenodd");
   }
 
   // ---------- Three.js ----------
@@ -599,6 +609,66 @@ button { font: inherit; color: inherit; }
   earth.rotation.y = -Math.PI / 2; // align equirectangular texture with toVec()
   globe.add(earth);
 
+  // Raised land: a top shell plus stacked wall shells, so continents read as thick slabs above the text
+  const LAND_R = 1.032, WALLS = 7;
+  const landTexture = new THREE.CanvasTexture(landTex);
+  landTexture.anisotropy = texture.anisotropy;
+  const shellGeo = new THREE.SphereGeometry(1, 128, 128);
+  const shellFS = `uniform sampler2D map; uniform vec3 uWall; uniform float uTop; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    void main(){
+      vec4 t = texture2D(map, vUv);
+      if (t.a < 0.5) discard;
+      vec3 c = uTop > 0.5 ? t.rgb : uWall;
+      vec3 L = normalize(vec3(-0.5, 0.6, 0.8));
+      float f = clamp(dot(vN, vV), 0., 1.);
+      float diff = 0.7 + 0.4 * max(dot(vN, L), 0.);
+      float spec = uTop > 0.5 ? pow(max(dot(reflect(-L, vN), vV), 0.), 24.) * 0.22 : 0.;
+      gl_FragColor = vec4(c * diff * mix(0.8, 1.0, smoothstep(0.0, 0.4, f)) + spec, 1.);
+    }`;
+  const shellVS = `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    void main(){ vUv = uv; vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`;
+  for (let i = 0; i <= WALLS; i++) {
+    const top = i === WALLS;
+    const shell = new THREE.Mesh(shellGeo, new THREE.ShaderMaterial({
+      uniforms: { map: { value: landTexture }, uTop: { value: top ? 1 : 0 }, uWall: { value: new THREE.Color(0x161d6e).lerp(new THREE.Color(0x3a49d6), i / WALLS) } },
+      vertexShader: shellVS, fragmentShader: shellFS,
+    }));
+    shell.scale.setScalar(1.004 + (LAND_R - 1.004) * i / WALLS);
+    shell.rotation.y = -Math.PI / 2;
+    globe.add(shell);
+  }
+
+  // Order sparkles scattered over the land
+  {
+    const lctx = landTex.getContext("2d");
+    const pos = [], col = [], seed = [];
+    const palette = [0xffffff, 0xff5a1f, 0xc38af0, 0xffc14d, 0x7cf0d0, 0xff7a66].map(c => new THREE.Color(c));
+    let tries = 0;
+    while (pos.length < 900 * 3 && tries++ < 20000) {
+      const lat = Math.asin(rand(-0.85, 0.95)) * 180 / Math.PI, lon = rand(-180, 180);
+      if (!lctx.isPointInPath(landPath, X(lon), Y(lat), "evenodd")) continue;
+      const v = toVec(lat, lon, LAND_R + 0.002); pos.push(v.x, v.y, v.z);
+      const c = palette[Math.floor(Math.random() * palette.length)]; col.push(c.r, c.g, c.b);
+      seed.push(Math.random() * 6.28);
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    sg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    sg.setAttribute("aSeed", new THREE.Float32BufferAttribute(seed, 1));
+    window.__spark = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, vertexColors: true,
+      uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+      vertexShader: `attribute float aSeed; uniform float uTime; uniform float uPR; varying vec3 vC; varying float vA;
+        void main(){ vC = color; vec4 mv = modelViewMatrix*vec4(position,1.);
+          float tw = 0.5 + 0.5*sin(uTime*2.2 + aSeed*7.);
+          vA = tw * smoothstep(0.0, 0.25, dot(normalize(normalMatrix*normalize(position)), normalize(-mv.xyz)));
+          gl_PointSize = (1.6 + tw*2.2) * uPR; gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord-.5); if (d>.5) discard; gl_FragColor = vec4(vC, vA*smoothstep(.5,.15,d)); }`,
+    });
+    globe.add(new THREE.Points(sg, window.__spark));
+  }
+
   function refreshTexture() { drawTexture(minuteStats()); texture.needsUpdate = true; }
   refreshTexture();
   if (document.fonts && document.fonts.load) {
@@ -619,7 +689,7 @@ button { font: inherit; color: inherit; }
   const Z = new THREE.Vector3(0, 0, 1);
   function spawnRing(v, color, size, life) {
     const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-    m.position.copy(v.clone().normalize().multiplyScalar(R * 1.003));
+    m.position.copy(v.clone().normalize().multiplyScalar(LAND_R + 0.004));
     m.quaternion.setFromUnitVectors(Z, v.clone().normalize());
     m.scale.setScalar(0.001); globe.add(m);
     rings.push({ m, t: 0, life, size });
@@ -627,7 +697,7 @@ button { font: inherit; color: inherit; }
   function spawnArc(o, followed) {
     const a = toVec(o.m.lat, o.m.lon), b = toVec(o.buyer.lat, o.buyer.lon);
     const ang = a.angleTo(b), h = 0.12 + ang * 0.55;
-    const curve = new THREE.CubicBezierCurve3(a.clone().multiplyScalar(1.002), slerp(a, b, 0.2).normalize().multiplyScalar(R + h), slerp(a, b, 0.8).normalize().multiplyScalar(R + h), b.clone().multiplyScalar(1.002));
+    const curve = new THREE.CubicBezierCurve3(a.clone().multiplyScalar(LAND_R + 0.002), slerp(a, b, 0.2).normalize().multiplyScalar(LAND_R + h), slerp(a, b, 0.8).normalize().multiplyScalar(LAND_R + h), b.clone().multiplyScalar(LAND_R + 0.002));
     const color = followed ? 0xffc14d : ARC_COLORS[Math.floor(Math.random() * ARC_COLORS.length)];
     const mesh = new THREE.Mesh(
       new THREE.TubeGeometry(curve, Math.max(32, Math.round(ang * 100)), followed ? 0.011 : 0.0042, 6, false),
@@ -864,6 +934,7 @@ button { font: inherit; color: inherit; }
       r.m.scale.setScalar(0.001 + r.size * Math.sqrt(p)); r.m.material.opacity = Math.max(0, 1 - p);
       if (p >= 1) { globe.remove(r.m); r.m.material.dispose(); rings.splice(i, 1); }
     }
+    window.__spark.uniforms.uTime.value = now / 1000;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
