@@ -15,12 +15,13 @@
   --blue: #3d5cff;
   --orange: #ff5a1f;
   --coral: #ff7a66;
-  --purple: #c38af0;
-  --aubergine: #2e0f3a;
+  --green: #19c37d;
+  --deep: #0b4d33;
   --cream: #f6ebc4;
-  --mint: #cfe6d6;
-  --lavender: #e6d8f6;
-  --forest: #0f5a3c;
+  --green-soft: #c9f2dc;
+  --sky: #d9e4ff;
+  --peach: #ffe2d4;
+  --gold: #f2b33d;
   --dot-off: #d9d6de;
   --shadow: rgba(17, 16, 20, 0.16);
   --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -29,13 +30,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e0d12; --ink: #f4f2f7; --muted: #9b97a5; --rule: #3c3946;
-    --panel-dark: #1d1b24; --aubergine: #6b3484; --dot-off: #2c2a35; --shadow: rgba(80, 100, 255, 0.22);
+    --panel-dark: #1a1d1c; --deep: #2a8a5f; --dot-off: #2c2a35; --shadow: rgba(80, 100, 255, 0.22);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e0d12; --ink: #f4f2f7; --muted: #9b97a5; --rule: #3c3946;
-  --panel-dark: #1d1b24; --aubergine: #6b3484; --dot-off: #2c2a35; --shadow: rgba(80, 100, 255, 0.22);
+  --panel-dark: #1a1d1c; --deep: #2a8a5f; --dot-off: #2c2a35; --shadow: rgba(80, 100, 255, 0.22);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -94,23 +95,30 @@ button { font: inherit; color: inherit; }
 .hero-num { font-size: clamp(56px, 6.6vw, 100px); line-height: .9; font-stretch: 62%; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; }
 .hero-cap { font-size: 20px; font-weight: 700; text-transform: uppercase; margin-top: 8px; letter-spacing: -0.01em; }
 
-/* Sticker tiles with perforated sides */
+/* Receipt tiles: each stat prints like an order slip with a torn bottom edge */
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .ticket {
-  --r: 4px;
-  padding: 14px 16px 12px;
-  border-radius: 6px;
-  -webkit-mask: radial-gradient(var(--r) at 0 50%, #0000 98%, #000) 0 0 / 51% 12px repeat-y, radial-gradient(var(--r) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 12px repeat-y;
-          mask: radial-gradient(var(--r) at 0 50%, #0000 98%, #000) 0 0 / 51% 12px repeat-y, radial-gradient(var(--r) at 100% 50%, #0000 98%, #000) 100% 0 / 51% 12px repeat-y;
-  filter: drop-shadow(0 3px 0 var(--shadow));
+  padding: 14px 16px 20px;
+  border-radius: 10px 10px 0 0;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
 }
+.ticket .k { border-top: 1.5px dashed currentColor; padding-top: 7px; font-family: var(--font-mono); font-size: 11px !important; letter-spacing: .02em; }
+
+/* Rolling digits */
+.od { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: top; }
+.od-strip { display: block; transition: transform .85s cubic-bezier(.16, 1, .3, 1); }
+.od-strip span, .od-s { display: block; height: 1em; line-height: 1; }
+.od-s { display: inline-block; vertical-align: top; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.roll { display: inline-block; line-height: 1; white-space: nowrap; }
 .ticket .v { display: flex; align-items: center; gap: 9px; font-size: clamp(34px, 3.2vw, 48px); font-stretch: 62%; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
 .ticket .v svg { width: .66em; height: .66em; flex: none; }
 .ticket .k { font-size: 12px; font-weight: 700; text-transform: uppercase; margin-top: 6px; }
 .t-cream { background: var(--cream); color: var(--blue); }
-.t-purple { background: var(--purple); color: #1c0f2e; }
-.t-mint { background: var(--mint); color: var(--forest); }
-.t-lav { background: var(--lavender); color: var(--orange); }
+.t-green { background: var(--green); color: #062a1b; }
+.t-sky { background: var(--sky); color: #1b2fb0; }
+.t-peach { background: var(--peach); color: #d6400b; }
 
 /* Marquee bars */
 .marquee {
@@ -129,14 +137,15 @@ button { font: inherit; color: inherit; }
 .marquee .item { display: inline-flex; align-items: center; gap: 6px; }
 .marquee .chip { padding: 4px 10px; border-radius: 999px; font-weight: 900; font-stretch: 62%; font-size: 22px; text-transform: uppercase; }
 .marquee .logo { font-weight: 900; font-size: 18px; letter-spacing: -0.04em; }
-.marquee .star { color: var(--purple); }
+.marquee .star { color: var(--green); }
 
 /* Bars chart */
-.bars-chart { position: relative; height: 96px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1.5px solid var(--ink); }
-.bars-chart .b { flex: 1; background: var(--purple); border-radius: 2px 2px 0 0; transition: height .5s ease; min-height: 2px; }
-.bars-chart .b:last-child { background: var(--ink); }
-.bars-chart .rec { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--blue); }
-.bars-chart .rec span { position: absolute; right: 0; top: -18px; font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; }
+.area-chart { position: relative; height: 96px; border-bottom: 1.5px solid var(--ink); }
+.area-chart svg { width: 100%; height: 100%; display: block; overflow: hidden; }
+.area-chart .rec { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--blue); }
+.area-chart .rec span { position: absolute; right: 0; top: -18px; font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; }
+.area-chart .end { position: absolute; right: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); transform: translateY(50%); box-shadow: 0 0 0 0 rgba(25, 195, 125, .5); animation: endPulse 2s infinite; }
+@keyframes endPulse { 70%, 100% { box-shadow: 0 0 0 10px rgba(25, 195, 125, 0); } }
 .dots-canvas { width: 100%; height: 96px; display: block; }
 
 .milestone {
@@ -146,8 +155,8 @@ button { font: inherit; color: inherit; }
   min-height: 46px;
 }
 .milestone .pill { padding: 7px 10px; border-radius: 5px; font-weight: 800; white-space: nowrap; }
-.milestone .p1 { background: var(--coral); color: #1c0f2e; }
-.milestone .p2 { background: var(--lavender); color: #1c0f2e; }
+.milestone .p1 { background: var(--coral); color: #062a1b; }
+.milestone .p2 { background: var(--green-soft); color: #062a1b; }
 .milestone .ago { margin-left: auto; font-weight: 500; color: #c9c6d0; padding-right: 8px; white-space: nowrap; }
 .milestone .mid { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .milestone.flash { animation: flash .6s ease; }
@@ -166,14 +175,15 @@ button { font: inherit; color: inherit; }
 .city .i { color: var(--muted); font-size: 13px; }
 .city .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .city .dots { display: flex; gap: 4px; overflow: hidden; }
-.city .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--aubergine); flex: none; }
-.city .dots i.l { background: var(--purple); }
+.city .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot-off); flex: none; transition: background .5s ease; }
+.city .dots i.d { background: var(--deep); }
+.city .dots i.l { background: var(--green); }
 .city .n { text-align: right; font-weight: 700; }
 
 /* Channels */
 .chan-wrap { display: grid; grid-template-columns: 84px 1fr; gap: 18px; align-items: center; }
 .waffle { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
-.waffle i { aspect-ratio: 1; border-radius: 1px; }
+.waffle i { aspect-ratio: 1; border-radius: 1px; transition: background-color .8s ease; }
 .chans { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .chans li { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; font-size: 16px; font-weight: 500; }
 .chans .sw { width: 10px; height: 10px; border-radius: 2px; }
@@ -220,7 +230,7 @@ button { font: inherit; color: inherit; }
   border-radius: 10px; padding: 12px 16px; min-width: 260px; max-width: 92%;
   box-shadow: 0 10px 30px rgba(0,0,0,.25);
 }
-.track-card .h { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--purple); letter-spacing: .06em; }
+.track-card .h { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--green); letter-spacing: .06em; }
 .track-card .what { font-size: 22px; font-stretch: 62%; font-weight: 900; text-transform: uppercase; margin-top: 2px; }
 .track-card .route { font-size: 13px; color: #c9c6d0; margin-top: 2px; }
 .track-card .amt { color: #ffc14d; font-weight: 800; }
@@ -254,7 +264,8 @@ button { font: inherit; color: inherit; }
 .cta-row > * { animation-delay: 1.5s; }
 .globe-col::before { animation-delay: .6s; }
 @media (prefers-reduced-motion: reduce) {
-  .marquee .track, .live i { animation: none; }
+  .marquee .track, .live i, .area-chart .end { animation: none; }
+  .od-strip { transition: none; }
   .col-left, .col-right, .cta-row > *, .globe-col::before { animation: none; }
 }
 </style>
@@ -282,15 +293,15 @@ button { font: inherit; color: inherit; }
           <div class="v num"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 8V7a5 5 0 0 1 10 0v1h3.2l-1 14H4.8l-1-14zm2 0h6V7a3 3 0 0 0-6 0z"/></svg><span id="tOrders">0</span></div>
           <div class="k">Orders per minute</div>
         </div>
-        <div class="ticket t-purple">
+        <div class="ticket t-green">
           <div class="v num"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M2 23c0-6 4.5-10 10-10s10 4 10 10z"/></svg><span id="tShoppers">0</span></div>
           <div class="k">Shoppers today</div>
         </div>
-        <div class="ticket t-mint">
+        <div class="ticket t-sky">
           <div class="v num"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3h9.2L22 13.8 13.8 22 3 11.2V3zm5 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span id="tItems">0</span></div>
           <div class="k">Items per minute</div>
         </div>
-        <div class="ticket t-lav">
+        <div class="ticket t-peach">
           <div class="v num"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l3.1 7 7.6.7-5.8 5 1.8 7.4L12 17.7l-6.7 3.9 1.8-7.4-5.8-5 7.6-.7z"/></svg><span id="tBest">0</span></div>
           <div class="k">Best sales day</div>
         </div>
@@ -302,7 +313,15 @@ button { font: inherit; color: inherit; }
 
       <div>
         <div class="label">Sales per minute <small>every 5 s</small></div>
-        <div class="bars-chart" id="salesBars"><div class="rec" id="recLine"><span>Today's peak</span></div></div>
+        <div class="area-chart">
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--green); stop-opacity: .45"/><stop offset="1" style="stop-color: var(--green); stop-opacity: 0"/></linearGradient></defs>
+            <path id="areaFill" fill="url(#areaGrad)"/>
+            <path id="areaLine" fill="none" style="stroke: var(--green)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+          </svg>
+          <div class="rec" id="recLine"><span>Today's peak</span></div>
+          <i class="end" id="areaEnd"></i>
+        </div>
       </div>
 
       <div>
@@ -416,20 +435,20 @@ button { font: inherit; color: inherit; }
   ];
   const CATS = [
     { cat: "Fashion & native wear", color: "var(--orange)", w: 30, items: [["Ankara two-piece set", 18e3, 65e3], ["Adire kaftan", 25e3, 80e3], ["Aso-oke gele", 15e3, 45e3], ["Senator native wear", 30e3, 90e3], ["Leather slides", 12e3, 35e3]] },
-    { cat: "Beauty & skincare", color: "var(--aubergine)", w: 20, items: [["Shea butter body cream", 4.5e3, 15e3], ["Lip gloss bundle", 6e3, 18e3], ["Black soap set", 5e3, 12e3], ["Perfume oil", 8e3, 30e3]] },
+    { cat: "Beauty & skincare", color: "var(--deep)", w: 20, items: [["Shea butter body cream", 4.5e3, 15e3], ["Lip gloss bundle", 6e3, 18e3], ["Black soap set", 5e3, 12e3], ["Perfume oil", 8e3, 30e3]] },
     { cat: "Food & drinks", color: "var(--coral)", w: 18, items: [["Small chops tray", 25e3, 70e3], ["Jollof party pack", 35e3, 120e3], ["Zobo, 6 bottles", 6e3, 15e3], ["Chin chin jar", 3.5e3, 9e3], ["Suya spice", 3e3, 8e3]] },
-    { cat: "Hair & wigs", color: "var(--purple)", w: 12, items: [["Bone-straight wig", 120e3, 450e3], ["Braiding extensions", 4e3, 12e3], ["Frontal wig unit", 150e3, 380e3]] },
+    { cat: "Hair & wigs", color: "var(--green)", w: 12, items: [["Bone-straight wig", 120e3, 450e3], ["Braiding extensions", 4e3, 12e3], ["Frontal wig unit", 150e3, 380e3]] },
     { cat: "Phones & gadgets", color: "var(--blue)", w: 12, items: [["Power bank", 18e3, 45e3], ["Wireless earbuds", 25e3, 90e3], ["Smart watch", 35e3, 120e3], ["Phone case", 4e3, 12e3]] },
-    { cat: "Home & living", color: "var(--forest)", w: 8, items: [["Scented candle", 8e3, 25e3], ["Throw pillow set", 15e3, 40e3], ["Kitchen organiser", 10e3, 30e3]] },
+    { cat: "Home & living", color: "var(--gold)", w: 8, items: [["Scented candle", 8e3, 25e3], ["Throw pillow set", 15e3, 40e3], ["Kitchen organiser", 10e3, 30e3]] },
   ];
   const CHANNELS = [
-    { id: "WhatsApp", color: "#25a35a", w: 36 },
-    { id: "Instagram", color: "var(--purple)", w: 24 },
+    { id: "WhatsApp", color: "var(--green)", w: 36 },
+    { id: "Instagram", color: "var(--gold)", w: 24 },
     { id: "Bumpa website", color: "var(--blue)", w: 22 },
     { id: "In-store POS", color: "var(--orange)", w: 12 },
     { id: "Facebook", color: "var(--coral)", w: 6 },
   ];
-  const ARC_COLORS = [0xff5a1f, 0xffffff, 0xc38af0, 0xff7a66, 0x9fb2ff, 0xffc14d];
+  const ARC_COLORS = [0xff5a1f, 0xffffff, 0x19c37d, 0xff7a66, 0x9fb2ff, 0xffc14d, 0x7cf0b4];
 
   const pick = (arr) => { let t = 0; for (const a of arr) t += a.w; let r = Math.random() * t; for (const a of arr) if ((r -= a.w) <= 0) return a; return arr[arr.length - 1]; };
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -553,7 +572,7 @@ button { font: inherit; color: inherit; }
     drawBand(BAND1, "#f4f2f7", "#0b0a0f", "#0b0a0f", "#f4f2f7", [
       { t: "ORDERS PER MINUTE" }, { t: opm, pill: true }, { t: "SALES PER MINUTE" }, { t: spm, pill: true }, { t: "✶ BUMPA LIVE ✶" },
     ]);
-    drawBand(BAND2, "#c38af0", "#1c0f2e", "#1c0f2e", "#c38af0", [
+    drawBand(BAND2, "#19c37d", "#062a1b", "#062a1b", "#19c37d", [
       { t: "SHOPPERS TODAY" }, { t: fmt.format(shoppersToday), pill: true }, { t: "CYBER MONDAY" }, { t: "ITEMS PER MINUTE" }, { t: fmt.format(stats.items), pill: true },
     ]);
     // soft shadow the raised continents cast onto the sunken text layer
@@ -570,7 +589,7 @@ button { font: inherit; color: inherit; }
   {
     const l = landTex.getContext("2d");
     l.lineJoin = "round";
-    l.strokeStyle = "#c38af0"; l.lineWidth = 14; l.stroke(landPath);
+    l.strokeStyle = "#5df2a8"; l.lineWidth = 14; l.stroke(landPath);
     l.fillStyle = "#3d5cff"; l.fill(landPath, "evenodd");
   }
 
@@ -642,7 +661,7 @@ button { font: inherit; color: inherit; }
   {
     const lctx = landTex.getContext("2d");
     const pos = [], col = [], seed = [];
-    const palette = [0xffffff, 0xff5a1f, 0xc38af0, 0xffc14d, 0x7cf0d0, 0xff7a66].map(c => new THREE.Color(c));
+    const palette = [0xffffff, 0xff5a1f, 0x19c37d, 0xffc14d, 0x7cf0d0, 0xff7a66].map(c => new THREE.Color(c));
     let tries = 0;
     while (pos.length < 900 * 3 && tries++ < 20000) {
       const lat = Math.asin(rand(-0.85, 0.95)) * 180 / Math.PI, lon = rand(-180, 180);
@@ -741,32 +760,78 @@ button { font: inherit; color: inherit; }
 
   // ---------- Panels ----------
   const $ = (id) => document.getElementById(id);
-  function renderPanels(s) {
-    $("salesMin").textContent = naira(s.sales);
-    $("ordersMin").textContent = fmt.format(s.orders);
-    $("tOrders").textContent = fmt.format(s.orders);
-    $("tShoppers").textContent = shoppersToday >= 1e6 ? (shoppersToday / 1e6).toFixed(2) + "M" : fmt.format(shoppersToday);
-    $("tItems").textContent = fmt.format(s.items);
-    $("tBest").textContent = fmt.format(bestDay);
+  // Odometer: each digit is a vertical strip of 0-9 that glides to its new value
+  const STRIP = `<span class="od"><span class="od-strip">${"0123456789".split("").map(n => `<span>${n}</span>`).join("")}</span></span>`;
+  const shape = (t) => t.replace(/\d/g, "0");
+  function roll(el, text) {
+    if (el.__t === text) return;
+    const fresh = el.__t === undefined || shape(el.__t) !== shape(text);
+    el.__t = text;
+    if (fresh) {
+      el.innerHTML = `<span class="sr">${text}</span><span class="roll" aria-hidden="true">${[...text].map(c => /\d/.test(c) ? STRIP : `<span class="od-s">${c}</span>`).join("")}</span>`;
+    } else el.firstChild.textContent = text;
+    const apply = () => {
+      const strips = el.querySelectorAll(".od-strip"); let k = 0;
+      for (const c of el.__t) if (/\d/.test(c) && strips[k]) strips[k++].style.transform = `translateY(${-c}em)`;
+    };
+    fresh ? requestAnimationFrame(() => requestAnimationFrame(apply)) : apply();
+  }
 
-    const cats = CATS.map(c => ({ c, n: s.cats[c.cat] || 0 })).sort((a, b) => b.n - a.n).slice(0, 5);
-    const maxC = Math.max(1, cats[0].n);
-    $("cats").innerHTML = cats.map((x, i) => `<li class="cat"><span class="i">${i + 1}</span><span><span class="bar" style="width:${Math.max(38, x.n / maxC * 100)}%;background:${x.c.color}">${x.c.cat}</span></span><span class="n num">${x.n}</span></li>`).join("");
+  const catRows = CATS.map(c => {
+    const li = document.createElement("li"); li.className = "cat";
+    li.innerHTML = `<span class="i"></span><span><span class="bar" style="background:${c.color}">${c.cat}</span></span><span class="n num"></span>`;
+    $("cats").appendChild(li);
+    return { c, li, i: li.querySelector(".i"), bar: li.querySelector(".bar"), n: li.querySelector(".n") };
+  });
+  const DOTS = 20;
+  const cityRows = Array.from({ length: 5 }, (_, r) => {
+    const li = document.createElement("li"); li.className = "city";
+    li.innerHTML = `<span class="i">${r + 1}</span><span class="name"></span><span class="dots">${"<i></i>".repeat(DOTS)}</span><span class="n num"></span>`;
+    $("cities").appendChild(li);
+    return { name: li.querySelector(".name"), dots: [...li.querySelectorAll(".dots i")], n: li.querySelector(".n") };
+  });
+  $("waffle").innerHTML = "<i></i>".repeat(48);
+  const waffleCells = [...$("waffle").children];
+  const chanRows = CHANNELS.map(c => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="sw" style="background:${c.color}"></span><span>${c.id}</span><span class="n num"></span>`;
+    $("chans").appendChild(li);
+    return { c, n: li.querySelector(".n") };
+  });
+
+  function renderPanels(s) {
+    roll($("salesMin"), naira(s.sales));
+    roll($("ordersMin"), fmt.format(s.orders));
+    roll($("tOrders"), fmt.format(s.orders));
+    roll($("tShoppers"), shoppersToday >= 1e6 ? (shoppersToday / 1e6).toFixed(2) + "M" : fmt.format(shoppersToday));
+    roll($("tItems"), fmt.format(s.items));
+    roll($("tBest"), fmt.format(bestDay));
+
+    const ranked = catRows.map(r => ({ r, n: s.cats[r.c.cat] || 0 })).sort((a, b) => b.n - a.n);
+    const maxC = Math.max(1, ranked[0].n);
+    ranked.forEach(({ r, n }, rank) => {
+      r.li.style.order = rank; r.li.hidden = rank >= 5;
+      r.i.textContent = rank + 1;
+      r.bar.style.width = Math.max(38, n / maxC * 100) + "%";
+      roll(r.n, String(n));
+    });
 
     const cities = Object.entries(s.cities).sort((a, b) => b[1] - a[1]).slice(0, 5);
     const maxCity = Math.max(1, cities[0] ? cities[0][1] : 1);
-    $("cities").innerHTML = cities.map(([name, n], i) => {
-      const dots = Math.max(1, Math.round(n / maxCity * 20));
-      const dark = Math.ceil(dots * 0.7);
-      return `<li class="city"><span class="i">${i + 1}</span><span class="name">${name}</span><span class="dots">${Array.from({ length: dots }, (_, k) => `<i${k >= dark ? ' class="l"' : ""}></i>`).join("")}</span><span class="n num">${n}</span></li>`;
-    }).join("");
+    cityRows.forEach((row, i) => {
+      const [name, n] = cities[i] || ["–", 0];
+      row.name.textContent = name;
+      const dots = Math.max(1, Math.round(n / maxCity * DOTS)), dark = Math.ceil(dots * 0.7);
+      row.dots.forEach((d, k) => { d.className = k < dark ? "d" : k < dots ? "l" : ""; });
+      roll(row.n, String(n));
+    });
 
     const tot = Math.max(1, s.orders);
     let cells = [];
     CHANNELS.forEach(c => { const k = Math.round((s.chans[c.id] || 0) / tot * 48); for (let i = 0; i < k; i++) cells.push(c.color); });
     cells = cells.slice(0, 48); while (cells.length < 48) cells.push(CHANNELS[0].color);
-    $("waffle").innerHTML = cells.map(c => `<i style="background:${c}"></i>`).join("");
-    $("chans").innerHTML = CHANNELS.map(c => `<li><span class="sw" style="background:${c.color}"></span><span>${c.id}</span><span class="n num">${s.chans[c.id] || 0}</span></li>`).join("");
+    waffleCells.forEach((el, i) => { el.style.background = cells[i]; });
+    chanRows.forEach(r => roll(r.n, String(s.chans[r.c.id] || 0)));
   }
 
   // Marquees
@@ -777,28 +842,49 @@ button { font: inherit; color: inherit; }
       <span class="item"><span class="logo">bumpa</span><span class="tiny">• live</span></span><span class="star">✶</span>
       <span class="item"><span class="big num">${fmt.format(s.orders)}</span><span class="tiny">Orders<br>per min</span></span><span class="star">✶</span>
       <span class="item"><span class="big num">${fmt.format(ordersToday)}</span><span class="tiny">Orders<br>today</span></span><span class="star">✶</span>`);
-    const chipColors = [["#cfe6d6", "#0f5a3c"], ["#c38af0", "#1c0f2e"], ["#ff7a66", "#1c0f2e"], ["#f6ebc4", "#3d5cff"]];
+    const chipColors = [["#c9f2dc", "#0b4d33"], ["#19c37d", "#062a1b"], ["#ffe2d4", "#d6400b"], ["#f6ebc4", "#3d5cff"]];
     fillMarquee("mqB", "mqB2", lastOrders.slice(0, 4).map((o, i) => `<span class="chip" style="background:${chipColors[i % 4][0]};color:${chipColors[i % 4][1]}">${o.qty} ${o.item}</span><span class="item"><span class="logo">bumpa</span><span class="tiny">Just<br>bought</span></span>`).join(""));
     const intl = Object.entries(s.cities).filter(([n]) => BUYERS.find(b => b.name === n && b.intl)).reduce((t, [, v]) => t + v, 0);
     fillMarquee("mqC", "mqC2", `
       <span class="chip" style="background:#3d5cff;color:#fff">${fmt.format(intl)} diaspora orders / min</span>
       <span class="item"><span class="logo">bumpa</span><span class="tiny">per<br>minute</span></span>
       <span class="chip" style="background:#ff5a1f;color:#fff">${short(s.sales / Math.max(1, s.orders))} avg. order</span>
-      <span class="chip" style="background:#25a35a;color:#fff">${fmt.format(s.chans["WhatsApp"] || 0)} via WhatsApp</span>`);
+      <span class="chip" style="background:#19c37d;color:#062a1b">${fmt.format(s.chans["WhatsApp"] || 0)} via WhatsApp</span>`);
   }
 
-  // Sales-per-minute bars (every 5 s)
-  const SALES_BARS = 30;
+  // Sales-per-minute area chart (a new point every 5 s, slid in from the right)
+  const SALES_PTS = 30;
   const salesHist = [];
-  { const base = minuteStats().sales; for (let i = 0; i < SALES_BARS; i++) salesHist.push(base * (0.82 + i * 0.006 + Math.random() * 0.06)); }
-  let peak = Math.max(...salesHist) * 1.04;
-  const barsEl = $("salesBars");
-  for (let i = 0; i < SALES_BARS; i++) { const b = document.createElement("div"); b.className = "b"; barsEl.appendChild(b); }
-  function renderSalesBars() {
-    const top = peak * 1.12;
-    [...barsEl.querySelectorAll(".b")].forEach((b, i) => { b.style.height = (salesHist[i] / top * 100).toFixed(1) + "%"; });
-    $("recLine").style.bottom = (peak / top * 100).toFixed(1) + "%";
+  { const base = minuteStats().sales; for (let i = 0; i < SALES_PTS; i++) salesHist.push(base * (0.82 + i * 0.006 + Math.random() * 0.06)); }
+  let peak = Math.max(...salesHist) * 1.04, peakShown = peak;
+  let slide = null; // { next, t0 }
+  function smoothPath(pts) {
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
   }
+  function drawArea(now) {
+    peakShown += (peak - peakShown) * 0.08;
+    const top = peakShown * 1.12, step = 300 / (SALES_PTS - 1);
+    let vals = salesHist, shift = 0;
+    if (slide) {
+      const p = Math.min(1, (now - slide.t0) / 1100);
+      shift = 1 - Math.pow(1 - p, 3);
+      vals = [...salesHist, slide.next];
+      if (p >= 1) { salesHist.shift(); salesHist.push(slide.next); slide = null; vals = salesHist; shift = 0; }
+    }
+    const pts = vals.map((v, i) => [(i - shift) * step, 100 - v / top * 100]);
+    const line = smoothPath(pts);
+    $("areaLine").setAttribute("d", line);
+    $("areaFill").setAttribute("d", `${line} L${pts[pts.length - 1][0].toFixed(1)},100 L${pts[0][0].toFixed(1)},100 Z`);
+    const lastV = vals.length > SALES_PTS ? vals[SALES_PTS - 1] + (vals[SALES_PTS] - vals[SALES_PTS - 1]) * shift : vals[SALES_PTS - 1];
+    $("areaEnd").style.bottom = (lastV / top * 100).toFixed(2) + "%";
+    $("recLine").style.bottom = (peakShown / top * 100).toFixed(2) + "%";
+  }
+  (function areaLoop(now) { drawArea(now); requestAnimationFrame(areaLoop); })(performance.now());
 
   // Orders per 10 s dot matrix
   const DOT_COLS = 60;
@@ -850,11 +936,11 @@ button { font: inherit; color: inherit; }
   }
 
   // First full paint
-  { const s = minuteStats(); renderPanels(s); renderMarquees(s); renderSalesBars(); renderDots(); renderClock(); }
+  { const s = minuteStats(); renderPanels(s); renderMarquees(s); renderDots(); renderClock(); }
 
   setInterval(() => { renderClock(); renderMilestone(); }, 1000);
   setInterval(() => { const s = minuteStats(); renderPanels(s); }, 1000);
-  setInterval(() => { const s = minuteStats(); salesHist.shift(); salesHist.push(s.sales); peak = Math.max(peak, s.sales); renderSalesBars(); }, 5000);
+  setInterval(() => { if (slide) return; const s = minuteStats(); slide = { next: s.sales, t0: performance.now() }; peak = Math.max(peak, s.sales); }, 5000);
   setInterval(() => { buckets.shift(); buckets.push(bucketNow); bucketNow = 0; }, 10000);
   setInterval(renderDots, 500);
   setInterval(refreshTexture, 3000);
